@@ -11,10 +11,18 @@
       "link": "https://github.com/ZhaoBuyan/stm32-to-linux"
     },
     {
+      "name": "EmbeddedScreenPreview",
+      "status": "进行中",
+      "statusType": "ongoing",
+      "description": "把嵌入式项目的 RGB565 帧缓冲实时显示在 Windows 窗口 · 模拟倾斜与传感器 · 免烧录",
+      "stack": ["C", "Win32", "STM32"],
+      "link": "https://github.com/ZhaoBuyan/EmbeddedScreenPreview"
+    },
+    {
       "name": "MuSync",
       "status": "正在更新",
       "statusType": "ongoing",
-      "description": "把音乐、浏览器视频与任意程序同步到 Steam · 五个播放器 · 自定义状态与数据源",
+      "description": "把音乐、浏览器视频与任意程序同步到 Steam · 五个播放器 · 自定义状态与数据源 · 浏览器仅在真的播放时参与",
       "stack": ["C#", ".NET 10", "WinForms", "SteamKit2"],
       "link": "https://github.com/ZhaoBuyan/MuSync",
       "downloads": [
