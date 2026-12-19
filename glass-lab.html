@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>液态玻璃实验台 · hyalite</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        font-family: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: #e8edf5;
+        background: #0b0d15;
+        overflow: hidden;
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(rgba(8, 10, 16, 0.45), rgba(8, 10, 16, 0.72)),
+          url("star.jpg") center / cover no-repeat fixed,
+          #0b0d15;
+      }
+
+      /* 折射要好看出效果，背后得有硬边的东西：条纹 + 大字 */
+      .pattern {
+        position: absolute;
+        inset: 0;
+        background-image:
+          repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 2px, transparent 2px 46px),
+          repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.1) 0 2px, transparent 2px 46px),
+          repeating-linear-gradient(45deg, rgba(108, 92, 231, 0.28) 0 24px, transparent 24px 96px);
+        mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+        -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+      }
+      .pattern .big {
+        position: absolute;
+        left: 4vw;
+        top: 18vh;
+        font-size: clamp(120px, 22vw, 300px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 0.9;
+        color: rgba(255, 255, 255, 0.14);
+        user-select: none;
+      }
+      .pattern .big2 {
+        position: absolute;
+        right: 6vw;
+        bottom: 8vh;
+        font-size: clamp(60px, 10vw, 150px);
+        font-weight: 800;
+        color: rgba(108, 92, 231, 0.28);
+        user-select: none;
+      }
+
+      /* ===== 用 hyalite 的玻璃 ===== */
+      .glass {
+        backdrop-filter: var(--hyalite, blur(6px));
+        -webkit-backdrop-filter: var(--hyalite, blur(6px));
+        box-shadow: var(--hyalite-edge, none);
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .glass-cursor-sample {
+        position: absolute;
+        left: 62%;
+        top: 22%;
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        z-index: 4;
+        /* 与 index.html 的 .glass-cursor 同一套外观：高透明、中心不磨砂 */
+        background:
+          radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.015) 34%, rgba(255, 255, 255, 0) 52%);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow:
+          var(--hyalite-edge, inset 0 0 12px rgba(255, 255, 255, 0.25)),
+          0 4px 14px rgba(0, 0, 0, 0.3);
+      }
+      .glass-cursor-sample::after {
+        content: "";
+        position: absolute;
+        top: 18%;
+        left: 20%;
+        width: 30%;
+        height: 22%;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.7);
+        filter: blur(1px);
+      }
+
+      .glass-ball {
+        position: absolute;
+        left: 28%;
+        top: 34%;
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.06) 46%, rgba(255, 255, 255, 0) 68%);
+        transition: none;
+        z-index: 3;
+      }
+
+      .glass-pill {
+        position: absolute;
+        left: 46%;
+        top: 56%;
+        padding: 16px 34px;
+        border-radius: 999px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 0.02em;
+        z-index: 2;
+      }
+
+      .glass-card {
+        position: absolute;
+        left: 12%;
+        top: 20%;
+        width: min(360px, 34vw);
+        padding: 26px 28px;
+        border-radius: 24px;
+        line-height: 1.6;
+        z-index: 1;
+      }
+      .glass-card h2 { font-size: 20px; margin-bottom: 6px; }
+      .glass-card p { font-size: 13px; color: rgba(232, 237, 245, 0.78); }
+
+      .glass-card::before {
+        content: "";
+        position: absolute;
+        inset: -18px;
+        border-radius: 30px;
+        z-index: -1;
+        box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.8);
+      }
+
+      .lab-head {
+        position: fixed;
+        left: 24px;
+        top: 18px;
+        z-index: 10;
+        pointer-events: none;
+      }
+      .lab-head h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
+      .lab-head p { font-size: 12px; color: rgba(232, 237, 245, 0.65); margin-top: 4px; }
+      .lab-head a { color: #9b8cff; text-decoration: none; pointer-events: auto; }
+      .lab-head a:hover { text-decoration: underline; }
+
+      /* ===== 控制面板 ===== */
+      .panel {
+        position: fixed;
+        right: 18px;
+        top: 18px;
+        bottom: 18px;
+        width: 320px;
+        overflow-y: auto;
+        z-index: 20;
+        padding: 18px 16px;
+        border-radius: 18px;
+        background: rgba(10, 12, 20, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(14px) saturate(1.2);
+        -webkit-backdrop-filter: blur(14px) saturate(1.2);
+        box-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.8);
+        scrollbar-width: thin;
+      }
+      .panel h2 { font-size: 13px; font-weight: 600; color: #8fa0bd; margin: 2px 0 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+      .row { display: grid; grid-template-columns: 1fr 56px; gap: 6px 10px; align-items: center; margin-bottom: 10px; }
+      .row label { font-size: 12.5px; color: #cfd8ea; }
+      .row output { font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; color: #9fb0cc; }
+      .row input[type="range"] {
+        grid-column: 1 / -1;
+        width: 100%;
+        accent-color: #6c5ce7;
+        height: 4px;
+      }
+      .row select {
+        grid-column: 1 / -1;
+        background: rgba(255, 255, 255, 0.06);
+        color: #e8edf5;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 8px;
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .actions { display: flex; gap: 8px; margin: 14px 0 8px; flex-wrap: wrap; }
+      .actions button {
+        flex: 1;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.06);
+        color: #e8edf5;
+        padding: 9px 10px;
+        font-size: 12.5px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .actions button:hover { border-color: #6c5ce7; }
+      textarea {
+        width: 100%;
+        height: 92px;
+        resize: vertical;
+        background: rgba(0, 0, 0, 0.35);
+        color: #cfd8ea;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 8px 10px;
+        font-size: 11.5px;
+        font-family: ui-monospace, Consolas, monospace;
+      }
+      .tip { font-size: 11.5px; color: #8fa0bd; line-height: 1.55; margin-top: 10px; }
+      .tip code { color: #b9c8e6; }
+
+      @media (max-width: 860px) {
+        .panel { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 46vh; }
+        .glass-card { left: 6%; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="pattern" aria-hidden="true">
+        <div class="big">GLASS</div>
+        <div class="big2">液态玻璃</div>
+      </div>
+
+      <div class="glass glass-card" id="card">
+        <h2>Liquid Glass on the Web</h2>
+        <p>把任意元素当成一块带斜边的玻璃：边缘向内弯折背景、暗部与边缘高光跟着几何走。</p>
+        <p style="margin-top: 8px">拖动右侧滑块，看圆球、胶囊、卡片同时变化。</p>
+      </div>
+
+      <div class="glass glass-pill" id="pill">✨ 玻璃按钮</div>
+      <div class="glass glass-ball" id="ball"></div>
+      <div class="glass glass-cursor-sample" id="cursorSample" title="光标球 108px"></div>
+    </div>
+
+    <header class="lab-head">
+      <h1>液态玻璃实验台</h1>
+      <p>引擎：<a href="https://github.com/VII-Cae/hyalite--liquid-glass" target="_blank" rel="noopener">hyalite v0.5.0</a> · <span id="support">检测中…</span></p>
+    </header>
+
+    <aside class="panel">
+      <h2>参数</h2>
+      <div id="controls"></div>
+      <h2 style="margin-top: 14px">形状</h2>
+      <div class="row">
+        <label for="shape">shape（斜边截面）</label>
+        <select id="shape">
+          <option value="squircle">squircle（更柔）</option>
+          <option value="circle">circle（圆弧）</option>
+          <option value="lip">lip（翻边）</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="reset" type="button">光标球调参</button>
+        <button id="defaults" type="button">hyalite 默认</button>
+        <button id="copy" type="button">复制 JSON</button>
+      </div>
+      <textarea id="out" readonly spellcheck="false"></textarea>
+      <div class="tip">
+        只有 Chromium 系的 <code>backdrop-filter: url(#…)</code> 会真的折射，其余浏览器自动回退成模糊。
+        <code>bevel</code> 超过元素短边一半时会被钳住；圆球会一直弯到中心。
+        调好了把上面的 JSON 发我，我把它写进站点光标。
+      </div>
+    </aside>
+
+    <script src="vendor/hyalite.js"></script>
+    <script>
+      (function () {
+        const H = window.Hyalite;
+        const support = document.getElementById("support");
+        const supported = !!(H && H.supported());
+        support.textContent = supported ? "本浏览器支持 SVG 折射 ✓" : "本浏览器不支持，当前为模糊回退";
+        if (!H) return;
+
+        const SLIDERS = [
+          { key: "bevel", label: "bevel · 弯折带宽（px）", min: 1, max: 120, step: 1 },
+          { key: "thickness", label: "thickness · 玻璃厚度（px）", min: 0, max: 120, step: 1 },
+          { key: "slope", label: "slope · 折射斜率上限", min: 0.2, max: 4, step: 0.1 },
+          { key: "blur", label: "blur · 中央磨砂（px）", min: 0, max: 8, step: 0.1 },
+          { key: "dispersion", label: "dispersion · 色散（px）", min: 0, max: 6, step: 0.1 },
+          { key: "shade", label: "shade · 边缘暗化", min: 0, max: 2, step: 0.05 },
+          { key: "rim", label: "rim · 边缘高光", min: 0, max: 4, step: 0.05 },
+          { key: "edgeW", label: "edgeW · 边缘宽度（px）", min: 0.5, max: 24, step: 0.5 },
+          { key: "sat", label: "sat · 边缘饱和度", min: 0, max: 3, step: 0.05 },
+          { key: "edge", label: "edge · CSS 外沿高光", min: 0, max: 2, step: 0.05 },
+          { key: "light", label: "light · 光源角度（°）", min: -180, max: 180, step: 5 },
+          { key: "smooth", label: "smooth · 抗阶梯模糊（px）", min: 0, max: 4, step: 0.5 },
+        ];
+
+        const DEFAULTS = Object.assign({}, H.DEFAULTS);
+        // 光标球的调参（用户给的 JSON，blur 改成 0：中心不磨砂，直接放大）
+        const CURSOR_PRESET = {
+          bevel: 54, thickness: 59, slope: 4, shape: "squircle", blur: 0, dispersion: 1.7,
+          shade: 0.25, rim: 3.8, edgeW: 24, sat: 1.95, edge: 0.8, light: -85, smooth: 2,
+          materialize: 0, settle: 0, self: false,
+        };
+        let opts = Object.assign({}, CURSOR_PRESET);
+
+        const controls = document.getElementById("controls");
+        const refs = {};
+
+        SLIDERS.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "row";
+          const input = document.createElement("input");
+          input.type = "range";
+          input.min = s.min;
+          input.max = s.max;
+          input.step = s.step;
+          input.id = "s-" + s.key;
+          input.value = opts[s.key];
+          const lab = document.createElement("label");
+          lab.htmlFor = input.id;
+          lab.textContent = s.label;
+          const out = document.createElement("output");
+          out.textContent = input.value;
+          row.append(lab, out, input);
+          controls.appendChild(row);
+          refs[s.key] = { input, out };
+          input.addEventListener("input", () => {
+            opts[s.key] = Number(input.value);
+            out.textContent = input.value;
+            schedule();
+          });
+        });
+
+        const shapeSel = document.getElementById("shape");
+        shapeSel.value = opts.shape;
+        shapeSel.addEventListener("change", () => {
+          opts.shape = shapeSel.value;
+          schedule();
+        });
+
+        const out = document.getElementById("out");
+        let pending = null;
+        function schedule() {
+          if (pending) return;
+          pending = requestAnimationFrame(() => {
+            pending = null;
+            H.setOpts(opts);
+            out.value = JSON.stringify(opts, null, 2);
+          });
+        }
+
+        // 挂上玻璃样本（圆球 96px、胶囊、卡片、54px 光标球）
+        const els = [
+          document.getElementById("ball"),
+          document.getElementById("pill"),
+          document.getElementById("card"),
+          document.getElementById("cursorSample"),
+        ];
+        els.forEach((el) => H.attach(el, opts));
+        out.value = JSON.stringify(opts, null, 2);
+
+        function applyPreset(preset) {
+          opts = Object.assign({}, preset);
+          SLIDERS.forEach((s) => {
+            const v = Number(opts[s.key]);
+            refs[s.key].input.value = v;
+            refs[s.key].out.textContent = v;
+          });
+          shapeSel.value = opts.shape;
+          H.setOpts(opts);
+          out.value = JSON.stringify(opts, null, 2);
+        }
+
+        document.getElementById("reset").onclick = () => applyPreset(CURSOR_PRESET);
+        document.getElementById("defaults").onclick = () => applyPreset(DEFAULTS);
+
+        document.getElementById("copy").onclick = async () => {
+          const text = JSON.stringify(opts, null, 2);
+          out.value = text;
+          try {
+            await navigator.clipboard.writeText(text);
+            support.textContent = "参数已复制 ✓";
+            setTimeout(() => (support.textContent = supported ? "本浏览器支持 SVG 折射 ✓" : "本浏览器不支持，当前为模糊回退"), 1500);
+          } catch {
+            out.select();
+            support.textContent = "已选中，按 Ctrl+C 复制";
+          }
+        };
+
+        // 圆球跟随鼠标，方便看折射
+        const ball = document.getElementById("ball");
+        window.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          if (e.clientX > window.innerWidth - 360) return; // 别跑进面板下面
+          ball.style.left = e.clientX - 48 + "px";
+          ball.style.top = e.clientY - 48 + "px";
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -54,9 +54,8 @@
         z-index: 1;
         max-width: 840px;
         width: 100%;
-        background: rgba(255, 255, 255, 0.04);
-        backdrop-filter: blur(10px) saturate(1.2);
-        -webkit-backdrop-filter: blur(10px) saturate(1.2);
+        /* 注意：这里不能再用 backdrop-filter —— 它会形成 backdrop root，让里面所有 hyalite 玻璃只能采到卡片自己的底色 */
+        background: rgba(9, 13, 22, 0.34);
         border: 1px solid rgba(255, 255, 255, 0.06);
         border-radius: 48px;
         padding: 52px 48px;
@@ -155,14 +154,17 @@
       }
 
       .tag {
-        background: rgba(108, 92, 231, 0.12);
-        border: 1px solid rgba(108, 92, 231, 0.18);
+        background: rgba(108, 92, 231, 0.16);
+        border: 1px solid rgba(108, 92, 231, 0.22);
         padding: 6px 18px;
         border-radius: 40px;
         font-size: 13px;
         font-weight: 500;
         color: #bccdf5;
         transition: 0.2s;
+        backdrop-filter: var(--hyalite, blur(3px));
+        -webkit-backdrop-filter: var(--hyalite, blur(3px));
+        box-shadow: var(--hyalite-edge, none);
       }
 
       .tag:hover {
@@ -200,12 +202,14 @@
       }
 
       .project-card {
-        background: rgba(255, 255, 255, 0.03);
-        border: 1px solid rgba(255, 255, 255, 0.05);
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.07);
         border-radius: 20px;
         padding: 18px 20px;
         transition: 0.25s ease;
+        /* 大面积的 SVG 折射太贵（实测鼠标滑过时 120→14fps），项目卡退回普通毛玻璃；小号标签/按钮/光标仍是 hyalite 折射 */
         backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
         text-decoration: none;
         color: inherit;
         display: block;
@@ -239,12 +243,12 @@
       }
 
       .project-card .stack span {
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 255, 255, 0.05);
         border-radius: 20px;
         padding: 2px 12px;
         font-size: 11px;
-        color: #7e92b5;
-        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: #8ea2c4;
+        border: 1px solid rgba(255, 255, 255, 0.07);
       }
 
       .project-card .link-hint {
@@ -320,22 +324,24 @@
         position: fixed;
         left: 0;
         top: 0;
-        width: 34px;
-        height: 34px;
-        margin: -17px 0 0 -17px;
+        width: 68px;
+        height: 68px;
+        margin: -34px 0 0 -34px;
         border-radius: 50%;
         pointer-events: none;
         z-index: 9999;
         display: block;
         opacity: 0;
+        /* 真正的折射：hyalite 按元素尺寸生成透镜位移图，Chromium 下生效；其余浏览器退回 blur */
+        backdrop-filter: var(--hyalite, blur(3px));
+        -webkit-backdrop-filter: var(--hyalite, blur(3px));
+        /* 高透明：只留很淡的玻璃反光，中心完全透出被放大的背景 */
         background:
-          radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.12) 38%, rgba(255, 255, 255, 0.02) 62%),
-          radial-gradient(circle at 72% 80%, rgba(150, 190, 255, 0.35), rgba(255, 255, 255, 0) 55%);
-        border: 1px solid rgba(255, 255, 255, 0.45);
+          radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.015) 34%, rgba(255, 255, 255, 0) 52%);
+        border: 1px solid rgba(255, 255, 255, 0.28);
         box-shadow:
-          0 4px 14px rgba(0, 0, 0, 0.35),
-          inset 0 0 12px rgba(255, 255, 255, 0.35),
-          inset -3px -3px 8px rgba(0, 0, 0, 0.2);
+          var(--hyalite-edge, inset 0 0 12px rgba(255, 255, 255, 0.25)),
+          0 4px 14px rgba(0, 0, 0, 0.3);
         transition: width 0.18s ease, height 0.18s ease, margin 0.18s ease, opacity 0.3s ease;
         will-change: transform;
       }
@@ -357,43 +363,43 @@
       }
 
       .glass-cursor.grow {
-        width: 54px;
-        height: 54px;
-        margin: -27px 0 0 -27px;
+        width: 108px;
+        height: 108px;
+        margin: -54px 0 0 -54px;
       }
 
       .glass-cursor.press {
-        width: 48px;
-        height: 48px;
-        margin: -24px 0 0 -24px;
+        width: 96px;
+        height: 96px;
+        margin: -48px 0 0 -48px;
       }
 
       .glass-cursor.grow.press {
-        width: 66px;
-        height: 66px;
-        margin: -33px 0 0 -33px;
+        width: 132px;
+        height: 132px;
+        margin: -66px 0 0 -66px;
       }
 
       @media (hover: none) {
         .glass-cursor {
-          width: 52px;
-          height: 52px;
-          margin: -26px 0 0 -26px;
+          width: 104px;
+          height: 104px;
+          margin: -52px 0 0 -52px;
         }
         .glass-cursor.grow {
-          width: 64px;
-          height: 64px;
-          margin: -32px 0 0 -32px;
+          width: 128px;
+          height: 128px;
+          margin: -64px 0 0 -64px;
         }
         .glass-cursor.press {
-          width: 64px;
-          height: 64px;
-          margin: -32px 0 0 -32px;
+          width: 128px;
+          height: 128px;
+          margin: -64px 0 0 -64px;
         }
         .glass-cursor.grow.press {
-          width: 76px;
-          height: 76px;
-          margin: -38px 0 0 -38px;
+          width: 152px;
+          height: 152px;
+          margin: -76px 0 0 -76px;
         }
       }
 
@@ -459,26 +465,57 @@
         color: #fff;
       }
 
+      /* 固定在屏幕右侧的悬浮按钮列（不随页面滚动） */
       .socials {
+        position: fixed;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 60;
         display: flex;
-        flex-wrap: wrap;
-        gap: 16px 28px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
       }
 
-      .socials a {
-        color: #889bbd;
+      /* 窄屏放不下右侧悬浮列：回到卡片底部，按页面滚动 */
+      @media (max-width: 1180px) {
+        .socials {
+          position: static;
+          transform: none;
+          flex-direction: row;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          gap: 16px 22px;
+          padding-top: 8px;
+          border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+      }
+
+      .socials a,
+      .socials button {
+        color: #9fb0cc;
         text-decoration: none;
+        font-family: inherit;
         font-size: 15px;
         font-weight: 450;
+        line-height: normal;
+        cursor: pointer;
         transition: 0.2s;
         display: inline-flex;
         align-items: center;
         gap: 8px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: var(--hyalite, blur(3px));
+        -webkit-backdrop-filter: var(--hyalite, blur(3px));
+        box-shadow: var(--hyalite-edge, none);
       }
 
-      .socials a:hover {
+      .socials a:hover,
+      .socials button:hover {
         color: #b8cdff;
         transform: translateX(4px);
       }
@@ -600,17 +637,17 @@
 
       <!-- 社交链接 -->
       <div class="socials">
-        <a href="https://github.com/ZhaoBuyan" target="_blank">
-          <span class="icon">🐙</span> GitHub
-        </a>
-        <a href="mailto:zpq3329596696@foxmail.com">
-          <span class="icon">✉️</span> Email
-        </a>
-        <a href="https://zhaobuyan.top" target="_blank">
-          <span class="icon">🌐</span> zhaobuyan.top
-        </a>
         <a href="#reward" id="rewardBtn">
           <span class="icon">💛</span> 赞赏
+        </a>
+        <a href="downloads/mosaic00002.jpg" download="mosaic00002.jpg" title="背景原图 · SpaceEngine 截图 · 16000×8000 JPEG · 约 2.6 MB">
+          <span class="icon">🖼️</span> 背景原图
+        </a>
+        <button type="button" id="emailCopy" data-email="zpq3329596696@foxmail.com" title="点击复制邮箱地址：zpq3329596696@foxmail.com" aria-label="复制邮箱地址">
+          <span class="icon" id="emailIcon">✉️</span> <span id="emailLabel">Email</span>
+        </button>
+        <a href="https://github.com/ZhaoBuyan" target="_blank">
+          <span class="icon">🐙</span> GitHub
         </a>
       </div>
     </div>
@@ -625,6 +662,8 @@
     </div>
 
     <!-- ===== 粒子脚本 ===== -->
+    <!-- 液态玻璃折射引擎（hyalite v0.5.0, MIT） -->
+    <script src="vendor/hyalite.js"></script>
     <script>
       // ===== 星空背景 =====
       (function () {
@@ -851,19 +890,54 @@
 
         const isTouch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+        // 真正的液态玻璃：按光标当前尺寸生成透镜位移图（只在 Chromium 下生效，其它浏览器保持 blur 回退）
+        if (!isTouch && window.Hyalite && Hyalite.supported()) {
+          Hyalite.attach(cursor, {
+            bevel: 54,
+            thickness: 59,
+            slope: 4,
+            shape: "squircle",
+            blur: 0,
+            dispersion: 1.7,
+            shade: 0.25,
+            rim: 3.8,
+            edgeW: 24,
+            sat: 1.95,
+            edge: 0.8,
+            light: -85,
+            smooth: 2,
+            materialize: 0,
+            settle: 0,
+            self: false,
+          });
+        }
+
         // 桌面：直接跟随鼠标
         if (!isTouch) {
-          cursor.classList.add("visible");
+          // 初始不显示：只有真正收到鼠标移动后才出现（之前一开始就 visible，鼠标还没动时球会停在左上角）
           document.addEventListener("pointermove", (e) => {
             if (e.pointerType !== "mouse") return;
             cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+            cursor.classList.add("visible");
             const hot = e.target.closest && e.target.closest("a, button, .project-card");
             cursor.classList.toggle("grow", !!hot);
           });
-          document.addEventListener("pointerdown", () => cursor.classList.add("press"));
-          document.addEventListener("pointerup", () => cursor.classList.remove("press"));
+          document.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse") cursor.classList.add("press");
+          });
+          document.addEventListener("pointerup", (e) => {
+            if (e.pointerType === "mouse") cursor.classList.remove("press");
+          });
           document.addEventListener("pointercancel", () => cursor.classList.remove("press"));
-          window.addEventListener("blur", () => cursor.classList.remove("press"));
+          // 鼠标离开页面 / 窗口失焦 → 藏起来，再回来移动时重新出现
+          const hideCursor = () => cursor.classList.remove("visible", "press");
+          document.documentElement.addEventListener("mouseleave", hideCursor);
+          // 从窗口底边 / 滚动条边缘离开时 mouseleave 不一定触发，用 mouseout(relatedTarget 为空) + pointerleave 兜底
+          document.addEventListener("mouseout", (e) => {
+            if (!e.relatedTarget) hideCursor();
+          });
+          document.documentElement.addEventListener("pointerleave", hideCursor, true);
+          window.addEventListener("blur", hideCursor);
           return;
         }
 
@@ -964,6 +1038,66 @@
         });
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") shut();
+        });
+      })();
+
+      // ===== Email：点击复制（mailto 在很多机器上打不开邮件客户端） =====
+      (function () {
+        const btn = document.getElementById("emailCopy");
+        if (!btn) return;
+        const label = document.getElementById("emailLabel");
+        const icon = document.getElementById("emailIcon");
+        const email = btn.dataset.email;
+        let timer = null;
+
+        async function copyText(text) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch {}
+          // 回退：临时 textarea + execCommand
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch {}
+          ta.remove();
+          return ok;
+        }
+
+        btn.addEventListener("click", async () => {
+          const ok = await copyText(email);
+          icon.textContent = ok ? "✅" : "⚠️";
+          label.textContent = ok ? "已复制" : "复制失败";
+          btn.title = ok ? "已复制：" + email : "复制失败，请手动复制：" + email;
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            icon.textContent = "✉️";
+            label.textContent = "Email";
+            btn.title = "点击复制邮箱地址：" + email;
+          }, 1800);
+        });
+      })();
+
+      // ===== 全站液态玻璃：技术标签、社交按钮（大号项目卡保留普通毛玻璃，见 .project-card 注释） =====
+      // 只有 .card 的直接子元素才挂 hyalite：卡片内部如果也有 backdrop-filter，会形成 backdrop root，
+      // 里面的玻璃就采不到星空背景了（所以 .stack span / 状态徽章 / 次要下载按钮保持普通半透明）。
+      (function () {
+        if (!window.Hyalite || !Hyalite.supported()) return;
+        // 触屏 / 小屏不挂折射（手机 GPU 扛不住这么多 backdrop filter），CSS 里的 blur 回退照常生效
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        const root = document.querySelector(".card");
+        if (!root) return;
+
+        // 技术标签 + 社交按钮（小面积，用便宜参数：色散 0 = 单通道，sat 1 = 跳过 7 个滤镜节点）
+        Hyalite.watch(root, ".tag, .socials a, .socials button", {
+          bevel: 14, thickness: 24, slope: 2.2, shape: "squircle", blur: 0.6, dispersion: 0,
+          shade: 0.3, rim: 1.8, edgeW: 7, sat: 1, edge: 0.4, light: -140, smooth: 0,
         });
       })();
 

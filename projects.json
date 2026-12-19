@@ -4,9 +4,9 @@
   "projects": [
     {
       "name": "MuSync",
-      "status": "正在更新",
+      "status": "持续更新",
       "statusType": "ongoing",
-      "description": "把音乐、浏览器视频与任意程序同步到 Steam · 五个播放器 · 自定义状态与数据源 · 浏览器仅在真的播放时参与",
+      "description": "把音乐、浏览器视频与任意程序同步到 Steam · 五个播放器 + Spotify（实验）· 自定义状态与数据源 · 扫码登录",
       "stack": ["C#", ".NET 10", "WinForms", "SteamKit2"],
       "link": "https://github.com/ZhaoBuyan/MuSync",
       "downloads": [
@@ -22,6 +22,10 @@
         {
           "label": "轻量版 (.NET 10)",
           "url": "https://github.com/ZhaoBuyan/MuSync/releases/latest/download/MuSync-lite.exe"
+        },
+        {
+          "label": "兼容版（旧版 Windows）",
+          "url": "https://github.com/ZhaoBuyan/MuSync/releases/latest/download/MuSync-compat.exe"
         }
       ]
     },
@@ -29,15 +33,15 @@
       "name": "EmbeddedScreenPreview",
       "status": "进行中",
       "statusType": "ongoing",
-      "description": "把嵌入式项目的 RGB565 帧缓冲实时显示在 Windows 窗口 · 模拟倾斜与传感器 · 免烧录",
+      "description": "把嵌入式项目的 RGB565 帧缓冲实时显示在 Windows 窗口 · 模拟倾斜与传感器 · 串口输入与日志 · 免烧录",
       "stack": ["C", "Win32", "STM32"],
       "link": "https://github.com/ZhaoBuyan/EmbeddedScreenPreview"
     },
     {
       "name": "CodeAtlas",
-      "status": "正在更新",
+      "status": "持续更新",
       "statusType": "ongoing",
-      "description": "把代码目录变成可视化地图 · 浏览器浏览 / MCP 供 AI 查询（10 工具）· 单文件免安装",
+      "description": "把代码目录变成可视化地图 · 浏览器浏览 / MCP 供 AI 查询（10 工具）· 35 种语言 + 6 种文件格式 · 单文件免安装",
       "stack": ["Node.js", "WebView2", "MCP"],
       "link": "https://github.com/ZhaoBuyan/CodeAtlas",
       "downloads": [
@@ -56,7 +60,7 @@
       "name": "stm32-to-linux",
       "status": "进行中",
       "statusType": "ongoing",
-      "description": "STM32F429 裸机 → FreeRTOS → 嵌入式 Linux · 学习记录",
+      "description": "STM32F429 裸机 → FreeRTOS → IAP/OTA Bootloader → 嵌入式 Linux · 学习记录",
       "stack": ["C", "STM32", "FreeRTOS", "Linux"],
       "link": "https://github.com/ZhaoBuyan/stm32-to-linux"
     },
@@ -64,7 +68,7 @@
       "name": "辩论平台",
       "status": "已完成",
       "statusType": "done",
-      "description": "结构化实时辩论 · AI 论点提炼与辩论树 · 游客模式全栈应用",
+      "description": "结构化实时辩论 · AI 论点提炼与实况辩论树 · 赛后报告 · 游客可用的全栈应用",
       "stack": ["TypeScript", "React", "Express", "Socket.IO", "SQLite"],
       "link": "https://github.com/ZhaoBuyan/debate-app"
     },
@@ -72,7 +76,7 @@
       "name": "E-Vote",
       "status": "已完成",
       "statusType": "done",
-      "description": "AI 智能生成 · WebSocket 实时推送 · 防刷票 · 全栈投票系统",
+      "description": "AI 生成投票 · WebSocket 实时看板 · 防刷票 · 全栈在线投票系统",
       "stack": ["Node.js", "Express", "MySQL", "ECharts", "Socket.IO"],
       "link": "https://github.com/ZhaoBuyan/E-Vote"
     }
